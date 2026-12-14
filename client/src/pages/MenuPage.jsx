@@ -5,7 +5,7 @@ import MenuItemCard from "../features/menu/MenuItemCard.jsx";
 
 export default function MenuPage() {
   const [categories, setCategories] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
 
   useEffect(() => {
@@ -14,16 +14,27 @@ export default function MenuPage() {
       .then((data) => {
         if (!cancelled) setCategories(data);
       })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
+      .catch(() => {
+        if (!cancelled) setError(true);
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
+  // Temporary: shown while the backend is not hosted. Remove once it is live.
   if (error)
-    return <p className="text-red-600">Could not load the menu: {error}</p>;
+    return (
+      <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+        <p className="font-semibold">
+          The menu can&rsquo;t be loaded right now
+        </p>
+        <p className="mt-1 text-sm">
+          The server for this demo isn&rsquo;t hosted yet, so menu items
+          can&rsquo;t be fetched. It will work once the backend is deployed.
+        </p>
+      </div>
+    );
   if (!categories) return <p className="text-stone-500">Loading menu…</p>;
 
   // Categories with no available items are hidden.
